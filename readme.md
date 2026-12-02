@@ -10,7 +10,7 @@
 Website Blocker is a browser extension that lets users maintain a personal list of websites they want blocked. When a user visits a listed website while blocking is enabled, the extension prevents the page from opening or redirects to a simple blocked notice. Users can add or remove sites and temporarily pause blocking without deleting their saved list.
 Documentation note: The supplied project brief describes intended behaviour but does not specify the final browser, manifest version, exact APIs, source-code filenames, or implementation screenshots. Those details are marked as items to verify rather than assumed.
 
-2. Use Cases
+2. Statement
 Users can lose focus by repeatedly visiting distracting websites during study or work. Website Blocker provides a simple way to control access to selected domains from the browser, while retaining the ability to pause the rules temporarily.
 
 3. Objectives
@@ -61,48 +61,48 @@ A useful default is to block the entered domain and its subdomains. For example,
 Domain matching should respect domain boundaries so that a rule for example.com does not accidentally match notexample.com.
 
 7. System Workflows
-Add a site and block a visit
-1. Open extension settings.
-2. Enter a website domain or address.
-3. Validate the entry.
-4. If invalid, show a message and request a correction.
-5. If valid, normalize and save it.
-6. When a website is opened, check whether blocking is enabled and the domain matches a saved rule.
-7. Block or redirect a matching visit; otherwise allow it.
-Remove a site or pause blocking
-1. Open settings.
-2. Choose Remove site or Pause blocking.
-3. For removal, delete the selected rule.
-4. For pause, turn enforcement off without deleting rules.
-5. Save the updated settings and display the current status.
-6. Resume blocking later to reactivate the saved rules.
+  Add a site and block a visit
+  1. Open extension settings.
+  2. Enter a website domain or address.
+  3. Validate the entry.
+  4. If invalid, show a message and request a correction.
+  5. If valid, normalize and save it.
+  6. When a website is opened, check whether blocking is enabled and the domain matches a saved rule.
+  7. Block or redirect a matching visit; otherwise allow it.
+  Remove a site or pause blocking
+  1. Open settings.
+  2. Choose Remove site or Pause blocking.
+  3. For removal, delete the selected rule.
+  4. For pause, turn enforcement off without deleting rules.
+  5. Save the updated settings and display the current status.
+  6. Resume blocking later to reactivate the saved rules.
 
 8. User Guide
-Installing
-The supplied brief does not identify the target browser or provide a packaged build. In a typical development setup:
-1. Ensure the extension folder contains its required manifest and all referenced files.
-2. Open the target browser's extension management/developer page.
-3. Use its supported option to load the unpacked extension folder.
-4. Review the permission prompt and grant only permissions needed for storage and blocking.
-Exact steps vary by browser and manifest version. Follow the target browser's current documentation.
-Adding a website
-1. Open the extension popup or settings.
-2. Enter a domain such as example.com.
-3. Submit/save the entry.
-4. Confirm it appears in the saved list.
-Removing a website
-1. Open settings.
-2. Find the domain in the list.
-3. Use its remove/delete control.
-4. Confirm it disappears.
-5. Test that this extension no longer blocks it, assuming no other rule matches.
-Pausing and resuming
-1. Open settings.
-2. Turn blocking off to pause enforcement.
-3. Confirm that the saved list remains unchanged.
-4. Turn blocking on to restore enforcement.
-Blocked notice
-The notice should explain that the website is on the user's block list and provide a safe way to return, such as navigating back. Exact design and wording depend on the implementation.
+  Installing
+  The supplied brief does not identify the target browser or provide a packaged build. In a typical development setup:
+  1. Ensure the extension folder contains its required manifest and all referenced files.
+  2. Open the target browser's extension management/developer page.
+  3. Use its supported option to load the unpacked extension folder.
+  4. Review the permission prompt and grant only permissions needed for storage and blocking.
+  Exact steps vary by browser and manifest version. Follow the target browser's current documentation.
+  Adding a website
+  1. Open the extension popup or settings.
+  2. Enter a domain such as example.com.
+  3. Submit/save the entry.
+  4. Confirm it appears in the saved list.
+  Removing a website
+  1. Open settings.
+  2. Find the domain in the list.
+  3. Use its remove/delete control.
+  4. Confirm it disappears.
+  5. Test that this extension no longer blocks it, assuming no other rule matches.
+  Pausing and resuming
+  1. Open settings.
+  2. Turn blocking off to pause enforcement.
+  3. Confirm that the saved list remains unchanged.
+  4. Turn blocking on to restore enforcement.
+  Blocked notice
+  The notice should explain that the website is on the user's block list and provide a safe way to return, such as navigating back. Exact design and wording     depend on the implementation.
 
 9. Use Cases
 - A student blocks distracting websites during a study session.
