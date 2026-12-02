@@ -244,14 +244,7 @@ The following resources were used as technical references and learning materials
 - **GeeksforGeeks:** https://www.geeksforgeeks.org/
 - **freeCodeCamp:** https://www.freecodecamp.org/
 
-### 12.4 Project Reference
-
-- **Project Name:** Website Blocker
-- **Project Type:** Browser Extension
-- **Student:** Saniyabanu Imranmahammad Vaghela
-- **SPU ID:** 2024008400
-
-### 12.5 Reference Note
+### 12.4 Reference Note
 
 These resources provide technical information and learning guidance related to browser extensions, HTML, CSS, JavaScript, Python, browser storage, and website blocking.
 
