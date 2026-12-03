@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+blocklist.json
+blocklist_export.txt
+test_import.txt
