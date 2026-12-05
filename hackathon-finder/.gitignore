@@ -1,5 +1,6 @@
 venv/
 __pycache__/
-*.pyc
-.vscode/
 page.html
+debug.py
+debug2.py
+test_fetch.py

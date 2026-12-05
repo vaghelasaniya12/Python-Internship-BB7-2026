@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hackathon Finder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="hero">
+    <h1>Hackathon <span>Finder</span></h1>
+    <p>Upcoming MLH 2027 season hackathons, collected by a Python scraper.</p>
+
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search name, city, tag...">
+      <select id="country">
+        <option value="">All countries</option>
+        {% for code, name in countries %}
+        <option value="{{ code }}">{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="chips">
+      {% for t in tags %}
+      <button class="chip" data-tag="{{ t }}">{{ t }}</button>
+      {% endfor %}
+      <button class="chip reset" id="reset">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="count" class="count"></p>
+
+    <section class="grid">
+      {% for e in events %}
+      <article class="card"
+               data-search="{{ (e.name ~ ' ' ~ e.location ~ ' ' ~ e.format ~ ' ' ~ e.tags)|lower }}"
+               data-country="{{ e.country }}"
+               data-tags="{{ e.tag_list|join('|') }}">
+        <div class="date">
+          <span class="month">{{ e.month }}</span>
+          <span class="days">{{ e.days }}</span>
+        </div>
+        <div class="info">
+          <h2>{{ e.name }}</h2>
+          <p class="loc">📍 {{ e.location }}</p>
+          <div class="badges">
+            <span class="badge format">{{ e.format }}</span>
+            {% for t in e.tag_list %}
+            <span class="badge">{{ t }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <a class="visit" href="{{ e.link }}" target="_blank" rel="noopener">Visit →</a>
+      </article>
+      {% endfor %}
+    </section>
+
+    <p id="empty" class="empty" hidden>No hackathons match your filters.</p>
+  </main>
+
+  <footer>Data scraped from mlh.com · Built with Python, Flask, HTML, CSS, JS</footer>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
