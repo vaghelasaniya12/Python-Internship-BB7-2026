@@ -1,4 +1,3 @@
-import requests
 
 url = "https://httpbin.org/status/404"
 

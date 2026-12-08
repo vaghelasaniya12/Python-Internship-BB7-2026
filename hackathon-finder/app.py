@@ -1,5 +1,6 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, redirect, url_for, send_file
 from search import load
+from scraper import fetch_html, parse_events, save_csv
 
 app = Flask(__name__)
 
@@ -29,6 +30,21 @@ def index():
         countries=sorted(countries.items(), key=lambda x: x[1]),
         tags=sorted(tags),
     )
+
+
+@app.route("/refresh")
+def refresh():
+    html = fetch_html()
+    if html:
+        events = parse_events(html)
+        if events:
+            save_csv(events)
+    return redirect(url_for("index"))
+
+
+@app.route("/download")
+def download():
+    return send_file("hackathons.csv", as_attachment=True)
 
 
 if __name__ == "__main__":
