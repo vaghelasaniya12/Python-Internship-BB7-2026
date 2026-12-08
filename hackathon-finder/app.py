@@ -1,6 +1,8 @@
+from collections import Counter
+
 from flask import Flask, render_template, redirect, url_for, send_file
 from search import load
-from scraper import fetch_html, parse_events, save_csv
+from scraper import run_scrape, SOURCES
 
 app = Flask(__name__)
 
@@ -13,38 +15,64 @@ COUNTRY_NAMES = {
 @app.route("/")
 def index():
     events = load()
-    countries, tags = {}, set()
+    countries, tags, formats = {}, set(), set()
+    source_counts = Counter()
 
     for e in events:
-        code = e["location"].split(",")[-1].strip()
-        e["country"] = code
-        e["tag_list"] = [t for t in e["tags"].split(", ") if t]
+        e["source"] = e.get("source") or "MLH"
+        e["date"] = e.get("date") or ""
+        e["location"] = e.get("location") or ""
+        e["format"] = e.get("format") or ""
         e["month"] = e["date"][:3]
         e["days"] = e["date"][4:]
+        code = e["location"].split(",")[-1].strip() or "Unknown"
+        e["country"] = code
+        e["tag_list"] = [t for t in (e.get("tags") or "").split(", ") if t]
+
         countries[code] = COUNTRY_NAMES.get(code, code)
         tags.update(e["tag_list"])
+        if e["format"]:
+            formats.add(e["format"])
+        source_counts[e["source"]] += 1
+
+    order = [name for name, _ in SOURCES]
+    sources = [(n, source_counts[n]) for n in order if source_counts[n]]
+    sources += [(n, c) for n, c in source_counts.items() if n not in order]
+
+    stats = {
+        "total": len(events),
+        "sources": len(sources),
+        "countries": len([c for c in countries if c not in ("Online", "Unknown")]),
+        "online": sum(1 for e in events if e["format"] == "Online"),
+    }
 
     return render_template(
         "index.html",
         events=events,
+        sources=sources,
+        source_names=[n for n, _ in sources],
+        formats=sorted(formats),
         countries=sorted(countries.items(), key=lambda x: x[1]),
         tags=sorted(tags),
+        stats=stats,
     )
 
 
 @app.route("/refresh")
 def refresh():
-    html = fetch_html()
-    if html:
-        events = parse_events(html)
-        if events:
-            save_csv(events)
+    try:
+        run_scrape()
+    except Exception as e:
+        print("Refresh failed:", e)
     return redirect(url_for("index"))
 
 
 @app.route("/download")
 def download():
-    return send_file("hackathons.csv", as_attachment=True)
+    try:
+        return send_file("hackathons.csv", as_attachment=True)
+    except FileNotFoundError:
+        return redirect(url_for("index"))
 
 
 if __name__ == "__main__":

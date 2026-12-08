@@ -7,65 +7,197 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+
   <header class="hero">
-    <h1>Hackathon <span>Finder</span></h1>
-    <p>Upcoming MLH 2027 season hackathons.</p>
+    <div class="container">
+      <nav class="nav">
+        <a class="brand" href="/">
+          <span class="brand-mark">HF</span>
+          <span class="brand-name">Hackathon Finder</span>
+        </a>
+        <div class="nav-actions">
+          <a class="btn btn-outline" href="/download">Download CSV</a>
+          <a class="btn btn-gold" id="refresh" href="/refresh">Refresh data</a>
+        </div>
+      </nav>
 
-    <div class="controls">
-    <a class="visit" href="/refresh">↻ Refresh data</a>
-    <a class="visit" href="/download">⬇ Download CSV</a>
-    </div>
+      <div class="hero-body">
+        <p class="eyebrow">{{ stats.sources }} platforms, one list</p>
+        <h1>Find the hackathon<br>that fits you</h1>
+        <p class="lead">
+          {% if source_names %}
+          Upcoming events from {{ source_names|join(', ') }}, ready to search and filter.
+          {% else %}
+          Click Refresh data to collect upcoming hackathons.
+          {% endif %}
+        </p>
 
-    <div class="controls">
-      <input id="search" type="search" placeholder="Search name, city, tag...">
-      <select id="country">
-        <option value="">All countries</option>
-        {% for code, name in countries %}
-        <option value="{{ code }}">{{ name }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-    <div class="chips">
-      {% for t in tags %}
-      <button class="chip" data-tag="{{ t }}">{{ t }}</button>
-      {% endfor %}
-      <button class="chip reset" id="reset">Reset</button>
+        <div class="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.3-4.3"></path>
+          </svg>
+          <input id="search" type="search" autocomplete="off"
+                 placeholder="Search by name, city, country, topic or source">
+        </div>
+      </div>
     </div>
   </header>
 
-  <main>
-    <p id="count" class="count"></p>
+  <section class="container stats">
+    <div class="stat"><span class="stat-num">{{ stats.total }}</span><span class="stat-label">Hackathons</span></div>
+    <div class="stat"><span class="stat-num">{{ stats.sources }}</span><span class="stat-label">Sources</span></div>
+    <div class="stat"><span class="stat-num">{{ stats.countries }}</span><span class="stat-label">Countries</span></div>
+    <div class="stat"><span class="stat-num">{{ stats.online }}</span><span class="stat-label">Online events</span></div>
+  </section>
 
-    <section class="grid">
-      {% for e in events %}
-      <article class="card"
-               data-search="{{ (e.name ~ ' ' ~ e.location ~ ' ' ~ e.format ~ ' ' ~ e.tags)|lower }}"
-               data-country="{{ e.country }}"
-               data-tags="{{ e.tag_list|join('|') }}">
-        <div class="date">
-          <span class="month">{{ e.month }}</span>
-          <span class="days">{{ e.days }}</span>
+  <main class="container layout">
+
+    {% if events %}
+    <aside class="sidebar" id="sidebar">
+      <div class="side-head">
+        <h2>Filters</h2>
+        <button type="button" id="reset" class="link-btn">Reset all</button>
+      </div>
+
+      <div class="side-group">
+        <h3>Source</h3>
+        {% for name, count in sources %}
+        <label class="check">
+          <input type="checkbox" data-filter="source" value="{{ name }}">
+          <span class="box"></span>
+          <span class="dot src-{{ name|lower|replace(' ', '') }}"></span>
+          <span class="check-text">{{ name }}</span>
+          <span class="count">{{ count }}</span>
+        </label>
+        {% endfor %}
+      </div>
+
+      {% if formats %}
+      <div class="side-group">
+        <h3>Format</h3>
+        {% for f in formats %}
+        <label class="check">
+          <input type="checkbox" data-filter="format" value="{{ f }}">
+          <span class="box"></span>
+          <span class="check-text">{{ f }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="side-group">
+        <h3>Country</h3>
+        <select id="country">
+          <option value="">All countries</option>
+          {% for code, name in countries %}
+          <option value="{{ code }}">{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      {% if tags %}
+      <div class="side-group">
+        <h3>Topics</h3>
+        <div class="chips">
+          {% for t in tags %}
+          <button type="button" class="chip" data-tag="{{ t }}">{{ t }}</button>
+          {% endfor %}
         </div>
-        <div class="info">
-          <h2>{{ e.name }}</h2>
-          <p class="loc">📍 {{ e.location }}</p>
-          <div class="badges">
-            <span class="badge format">{{ e.format }}</span>
-            {% for t in e.tag_list %}
-            <span class="badge">{{ t }}</span>
-            {% endfor %}
+      </div>
+      {% endif %}
+    </aside>
+    {% endif %}
+
+    <section class="results">
+
+      {% if events %}
+      <div class="results-head">
+        <button type="button" class="btn btn-outline filter-toggle" id="filterToggle">Filters</button>
+        <p id="count" class="count-text"></p>
+        <div class="tools">
+          <label class="sort">
+            <span>Sort</span>
+            <select id="sort">
+              <option value="default">Default order</option>
+              <option value="name">Name (A to Z)</option>
+              <option value="source">Source</option>
+            </select>
+          </label>
+          <div class="view" role="group" aria-label="Layout">
+            <button type="button" class="active" data-view="grid">Grid</button>
+            <button type="button" data-view="list">List</button>
           </div>
         </div>
-        <a class="visit" href="{{ e.link }}" target="_blank" rel="noopener">Visit →</a>
-      </article>
-      {% endfor %}
-    </section>
+      </div>
+      {% endif %}
 
-    <p id="empty" class="empty" hidden>No hackathons match your filters.</p>
+      <div class="grid" id="grid">
+        {% for e in events %}
+        <article class="card src-{{ e.source|lower|replace(' ', '') }}"
+                 data-index="{{ loop.index0 }}"
+                 data-name="{{ e.name|lower }}"
+                 data-source="{{ e.source }}"
+                 data-country="{{ e.country }}"
+                 data-format="{{ e.format }}"
+                 data-tags="{{ e.tag_list|join('|') }}"
+                 data-search="{{ (e.name ~ ' ' ~ e.location ~ ' ' ~ e.format ~ ' ' ~ e.source ~ ' ' ~ e.tags ~ ' ' ~ e.date)|lower }}">
+
+          <div class="date">
+            {% if e.month %}
+            <span class="date-month">{{ e.month }}</span>
+            <span class="date-days">{{ e.days }}</span>
+            {% else %}
+            <span class="date-month">TBA</span>
+            {% endif %}
+          </div>
+
+          <div class="card-body">
+            <div class="card-top">
+              <span class="src">{{ e.source }}</span>
+              {% if e.format %}<span class="fmt">{{ e.format }}</span>{% endif %}
+            </div>
+
+            <h2 class="card-title">{{ e.name }}</h2>
+
+            {% if e.location %}
+            <p class="loc">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"></path><circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              {{ e.location }}
+            </p>
+            {% endif %}
+
+            {% if e.tag_list %}
+            <div class="tags">
+              {% for t in e.tag_list %}<span class="tag">{{ t }}</span>{% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="card-foot">
+              <span class="via">Listed on {{ e.source }}</span>
+              <a class="visit" href="{{ e.link }}" target="_blank" rel="noopener noreferrer">View event <span aria-hidden="true">&rarr;</span></a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% if not events %}
+      <div class="notice">
+        <h2>No hackathons yet</h2>
+        <p>Click <strong>Refresh data</strong> at the top to collect events from all sources.</p>
+      </div>
+      {% endif %}
+
+      <div id="empty" class="notice" hidden>
+        <h2>No hackathons match your filters</h2>
+        <p>Try a different search word, or use Reset all in the filters.</p>
+      </div>
+
+    </section>
   </main>
 
-  
   <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
