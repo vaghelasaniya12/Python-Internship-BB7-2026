@@ -1,7 +1,7 @@
 from collections import Counter
 
 from flask import Flask, render_template, redirect, url_for, send_file
-from search import load
+from search import load_with_status, last_updated
 from scraper import run_scrape, SOURCES
 
 app = Flask(__name__)
@@ -14,7 +14,13 @@ COUNTRY_NAMES = {
 
 @app.route("/")
 def index():
-    events = load()
+    events, which, path = load_with_status()
+
+    data_note = ""
+    if which == "old":
+        stamp = last_updated(path)
+        data_note = "Live update unavailable. Showing saved data" + (f" from {stamp}." if stamp else ".")
+
     countries, tags, formats = {}, set(), set()
     source_counts = Counter()
 
@@ -55,6 +61,7 @@ def index():
         countries=sorted(countries.items(), key=lambda x: x[1]),
         tags=sorted(tags),
         stats=stats,
+        data_note=data_note,
     )
 
 
@@ -69,10 +76,10 @@ def refresh():
 
 @app.route("/download")
 def download():
-    try:
-        return send_file("hackathons.csv", as_attachment=True)
-    except FileNotFoundError:
-        return redirect(url_for("index"))
+    events, which, path = load_with_status()
+    if path:
+        return send_file(path, as_attachment=True, download_name="hackathons.csv")
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":

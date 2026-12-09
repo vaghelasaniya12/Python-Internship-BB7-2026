@@ -1,6 +1,7 @@
 import csv
 import os
 import re
+import shutil
 import time
 from datetime import datetime
 from urllib.parse import urlsplit, urlunsplit
@@ -8,7 +9,8 @@ from urllib.parse import urlsplit, urlunsplit
 import requests
 from bs4 import BeautifulSoup
 
-CSV_FILE = "hackathons.csv"
+from search import NEW_CSV, OLD_CSV, load_last_good
+
 FIELDS = ["name", "date", "location", "format", "tags", "link", "source"]
 HEADERS = {"User-Agent": "Mozilla/5.0 (HackathonFinder student project)"}
 TIMEOUT = 15
@@ -263,12 +265,8 @@ SOURCES = [
 # ---------------------------------------------------------------
 # Combine, protect old data, save
 # ---------------------------------------------------------------
-def load_old_rows(path=CSV_FILE):
-    try:
-        with open(path, encoding="utf-8", newline="") as f:
-            rows = list(csv.DictReader(f))
-    except (OSError, csv.Error):
-        return []
+def load_old_rows():
+    rows = load_last_good()
     for r in rows:
         r["source"] = r.get("source") or "MLH"  # the first version of the CSV had MLH only
     return rows
@@ -285,7 +283,7 @@ def dedupe(events):
     return result
 
 
-def save_csv(events, path=CSV_FILE):
+def save_csv(events, path=NEW_CSV):
     tmp = path + ".tmp"
     with open(tmp, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
@@ -319,20 +317,36 @@ def scrape_all():
 
 
 def run_scrape():
+    """
+    hackathons_new.csv = result of the latest successful scrape
+    hackathons_old.csv = backup copy of the last good data
+
+    Scrape worked   -> save new data to the new file AND refresh the backup.
+    Scrape failed   -> remove the new file, so the website shows the old backup.
+    """
     events, report = scrape_all()
-    if events:  # never overwrite the CSV with an empty result
-        save_csv(events)
-    return events, report
+    live_ok = any(status == "OK" for _, status, _ in report)
+
+    if live_ok and events:
+        save_csv(events, NEW_CSV)
+        shutil.copyfile(NEW_CSV, OLD_CSV)
+    else:
+        if os.path.exists(NEW_CSV):
+            os.remove(NEW_CSV)
+
+    return events, report, live_ok
 
 
 if __name__ == "__main__":
-    events, report = run_scrape()
+    events, report, live_ok = run_scrape()
     print("\nSource report")
     print("-" * 70)
     for name, status, detail in report:
         print(f"{name:<13}{status:<8}{detail}")
     print("-" * 70)
-    if events:
-        print(f"Saved {len(events)} events to {CSV_FILE}")
+    if live_ok:
+        print(f"Live data collected: {len(events)} events saved to {NEW_CSV}")
+        print(f"Backup updated:      {OLD_CSV}")
     else:
-        print("Nothing saved: every source failed, so the old CSV was kept.")
+        print("No live data could be collected.")
+        print(f"The website will show the saved backup: {OLD_CSV}")
